@@ -19,7 +19,7 @@ class BankAccount:
             return "Account is frozen, cannot deposit."
         if amount > 0:
             self.account_balance += amount
-            self.send_notification(f"Deposit of {amount} made to your account.", "deposit")
+            self.send_notification(f"Credit alert, Deposit of {amount} made to your account.", "deposit")
             return f"Deposit successful. New balance is {self.account_balance}"
         else:
             return "Deposit amount must be positive."
@@ -31,7 +31,7 @@ class BankAccount:
             return "Invalid transaction"
         else:
             self.account_balance -= amount
-            self.send_notification(f"Withdrawal of {amount} made from your account.", "withdrawal")
+            self.send_notification(f"Debit alert, Withdrawal of {amount} made from your account.", "withdrawal")
             return f"Withdrawal successful. New balance is {self.account_balance}"
 
     def transfer(self, recipient, amount_to_send):
@@ -40,8 +40,8 @@ class BankAccount:
         tx = self.withdraw(amount_to_send)
         if tx.startswith("Withdrawal successful"):
             recipient.deposit(amount_to_send)
-            self.send_notification(f"Transfer of {amount_to_send} made to {recipient.account_name}'s account.", "transfer")
-            recipient.send_notification(f"Transfer of {amount_to_send} received from {self.account_name}'s account.", "transfer")
+            self.send_notification(f"Debit alert, Transfer of {amount_to_send} made to {recipient.account_name}'s account.", "transfer")
+            recipient.send_notification(f"Credit alert, Transfer of {amount_to_send} received from {self.account_name}'s account.", "transfer")
             return f"Transfer successful."
         else:
             return tx
@@ -69,31 +69,46 @@ class BankAccount:
 # Create admin account
 admin = BankAccount("Admin", 0, isAdmin=True)
 
-# Create user accounts
+print("*****************************************")
 ab = BankAccount("Ab", 10000, True, opted_for_sms=True, opted_for_email=True)
 jc = BankAccount("Jc", 2000, opted_for_sms=True)
+dk = BankAccount("dk", 1200, False, opted_for_email=True)
 
+print("*****************************************")
 print("Initial transaction")
 print(f"Account: {ab.account_name}, Balance: {ab.account_balance}, Number: {ab.account_number}")
 print(f"Account: {jc.account_name}, Balance: {jc.account_balance}, Number: {jc.account_number}")
-
+print(f"Account: {dk.account_name}, Balance: {dk.account_balance}, Number: {dk.account_number}")
+print("*****************************************")
 ab.deposit(5000)
 jc.deposit(1000)
-
-print("Transaction after deposit")
+dk.deposit(13000)
+print("*****************************************")
+print("Transaction after deposits")
 print(f"Account: {ab.account_name}, Balance: {ab.account_balance}, Number: {ab.account_number}")
 print(f"Account: {jc.account_name}, Balance: {jc.account_balance}, Number: {jc.account_number}")
-
+print(f"Account: {dk.account_name}, Balance: {dk.account_balance}, Number: {dk.account_number}")
+print("*****************************************")
 admin.freeze_account(jc)
-print(jc.deposit(1000))  
-
+jc.deposit(1000)
+print("*****************************************")
 admin.unfreeze_account(jc)
 jc.deposit(1000)
+
+print("*****************************************")
 print("Transaction after deposit")
 print(f"Account: {ab.account_name}, Balance: {ab.account_balance}, Number: {ab.account_number}")
 print(f"Account: {jc.account_name}, Balance: {jc.account_balance}, Number: {jc.account_number}")
+print(f"Account: {dk.account_name}, Balance: {dk.account_balance}, Number: {dk.account_number}")
 
+print("*****************************************")
 ab.transfer(jc, 1000)
-print("Transaction after transfer")
+dk.transfer(ab, 3500)
+
+print("*****************************************")
+print("Transaction after transfer to jc and ab")
+
+print("*****************************************")
 print(f"Account: {ab.account_name}, Balance: {ab.account_balance}, Number: {ab.account_number}")
 print(f"Account: {jc.account_name}, Balance: {jc.account_balance}, Number: {jc.account_number}")
+print(f"Account: {dk.account_name}, Balance: {dk.account_balance}, Number: {dk.account_number}")
